@@ -11,15 +11,15 @@ const categories = [
 export default function ReportComplaint() {
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState('Potholes')
-  const [area, setArea] = useState('')  // NEW
+  const [area, setArea] = useState('')
   const [image, setImage] = useState(null)
   const [imagePreview, setImagePreview] = useState('')
   const [location, setLocation] = useState({ lat: '', lng: '' })
-  const [useManualLocation, setUseManualLocation] = useState(false)  // Toggle
+  const [useManualLocation, setUseManualLocation] = useState(false)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
-  // Get GPS
+  // Auto GPS
   const getLocation = () => {
     if (!navigator.geolocation) {
       alert('Geolocation not supported')
@@ -37,7 +37,7 @@ export default function ReportComplaint() {
     )
   }
 
-  // Handle Image
+  // Image Preview
   const handleImageChange = (e) => {
     const file = e.target.files[0]
     if (file) {
@@ -49,23 +49,28 @@ export default function ReportComplaint() {
   // Submit
   const handleSubmit = async (e) => {
     e.preventDefault()
+
     if (!description || !category || !image || !area) {
-      alert('Fill all required fields!')
+      alert('Please fill all required fields!')
       return
     }
-    if (!useManualLocation || (!location.lat || !location.lng)) {
-      alert('Provide location (GPS or manual)')
+
+    const lat = parseFloat(location.lat)
+    const lng = parseFloat(location.lng)
+
+    if (isNaN(lat) || isNaN(lng)) {
+      alert('Please enter valid latitude and longitude')
       return
     }
 
     setLoading(true)
+
     const formData = new FormData()
     formData.append('description', description)
     formData.append('category', category)
     formData.append('area', area)
     formData.append('image', image)
-    formData.append('lat', location.lat)
-    formData.append('lng', location.lng)
+    formData.append('location', JSON.stringify({ lat, lng }))  // ← SEND AS JSON
 
     try {
       const token = localStorage.getItem('token')
@@ -75,10 +80,10 @@ export default function ReportComplaint() {
           'Content-Type': 'multipart/form-data'
         }
       })
-      alert('Complaint submitted!')
+      alert('Complaint submitted successfully!')
       navigate('/complaints')
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed')
+      alert(err.response?.data?.message || 'Failed to submit complaint')
     } finally {
       setLoading(false)
     }
@@ -109,14 +114,14 @@ export default function ReportComplaint() {
             </select>
           </div>
 
-          {/* Area / Locality */}
+          {/* Area */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Area / Locality *
             </label>
             <input
               type="text"
-              placeholder="e.g., Karol Bagh, Delhi | Near India Gate | Sector 18, Noida"
+              placeholder="e.g., Karol Bagh, Delhi"
               value={area}
               onChange={(e) => setArea(e.target.value)}
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
@@ -191,7 +196,7 @@ export default function ReportComplaint() {
                     onChange={(e) => setLocation({ ...location, lat: e.target.value })}
                     className="p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
                     step="any"
-                    required={useManualLocation}
+                    required
                   />
                   <input
                     type="number"
@@ -200,7 +205,7 @@ export default function ReportComplaint() {
                     onChange={(e) => setLocation({ ...location, lng: e.target.value })}
                     className="p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
                     step="any"
-                    required={useManualLocation}
+                    required
                   />
                 </div>
               )}
