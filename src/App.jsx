@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login.jsx'
+import Register from './pages/Register.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import ReportComplaint from './pages/ReportComplaint.jsx'  // ← ADD THIS
 import MyComplaints from './pages/MyComplaints.jsx'
@@ -13,6 +14,7 @@ function App() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       <Routes>
         <Route path="/" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         
         {/* CITIZEN ROUTES */}
         <Route path="/dashboard" element={<Dashboard />} />
