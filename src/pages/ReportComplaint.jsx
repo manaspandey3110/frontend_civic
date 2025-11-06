@@ -14,6 +14,7 @@ export default function ReportComplaint() {
   const [area, setArea] = useState('')
   const [image, setImage] = useState(null)
   const [imagePreview, setImagePreview] = useState('')
+  const [priority, setPriority] = useState("");
   const [location, setLocation] = useState({ lat: '', lng: '' })
   const [useManualLocation, setUseManualLocation] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -50,6 +51,23 @@ export default function ReportComplaint() {
       setImagePreview(URL.createObjectURL(file))
     }
   }
+  // 🔮 Auto ML Priority Prediction
+const handleDescriptionBlur = async () => {
+  if (!description || !description.trim()) return;
+
+  try {
+    const res = await fetch("http://localhost:5000/api/ml/predict-priority", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: description }),
+    });
+
+    const data = await res.json();
+    setPriority(data.priority); // "High" / "Medium" / "Low"
+  } catch (err) {
+    console.error("ML Error:", err);
+  }
+};
 
   // Submit – SEND CITIZEN'S CATEGORY
   const handleSubmit = async (e) => {
@@ -68,6 +86,7 @@ export default function ReportComplaint() {
     formData.append('area', area)
     formData.append('image', image)
     formData.append('location', JSON.stringify({ lat, lng }))
+    formData.append('priority', ('priority' || 'low').toLowerCase())
 
     setLoading(true)
     try {
@@ -135,11 +154,25 @@ export default function ReportComplaint() {
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
+              onBlur={handleDescriptionBlur}
               rows={4}
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition resize-none"
               placeholder="Describe the issue in detail..."
               required
             />
+            {priority && (
+                  <p
+                    className={`mt-2 font-semibold ${
+                      priority === "High"
+                        ? "text-red-600"
+                        : priority === "Medium"
+                        ? "text-yellow-600"
+                        : "text-green-600"
+                    }`}
+                  >
+                    AI Suggested Priority: {priority}
+                  </p>
+                )}
           </div>
 
           {/* IMAGE */}

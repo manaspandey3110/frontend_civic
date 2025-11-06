@@ -72,7 +72,7 @@ export default function MyComplaints() {
     })
     const withPriority = res.data.map(c => ({
       ...c,
-      priority: calculatePriority(c),
+      priority: c.priority || calculatePriority(c),
       history: c.history || [{ status: 'pending', date: c.createdAt }]
     }))
     setComplaints(withPriority)
@@ -100,6 +100,8 @@ export default function MyComplaints() {
     if (search) list = list.filter(c => c.description.toLowerCase().includes(search.toLowerCase()))
     if (statusFilter !== 'all') list = list.filter(c => c.status === statusFilter)
     if (categoryFilter !== 'all') list = list.filter(c => c.category === categoryFilter)
+    
+    const priorityScore = (c) => c.priority === 'high' ? 3 : c.priority === 'medium' ? 2 : 1
 
     list.sort((a, b) => {
       if (sortBy === 'date') return new Date(b.createdAt) - new Date(a.createdAt)
@@ -108,7 +110,6 @@ export default function MyComplaints() {
       return 0
     })
 
-    const priorityScore = (c) => c.priority === 'high' ? 3 : c.priority === 'medium' ? 2 : 1
 
     setFiltered(list.slice(0, page * 6))
   }, [search, statusFilter, categoryFilter, sortBy, complaints, page])
