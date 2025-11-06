@@ -10,7 +10,7 @@ const categories = [
 
 export default function ReportComplaint() {
   const [description, setDescription] = useState('')
-  const [category, setCategory] = useState('Potholes')
+  const [category, setCategory] = useState('Potholes')  // ← Citizen selects
   const [area, setArea] = useState('')
   const [image, setImage] = useState(null)
   const [imagePreview, setImagePreview] = useState('')
@@ -25,6 +25,7 @@ export default function ReportComplaint() {
       alert('Geolocation not supported')
       return
     }
+    setLoading(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocation({
@@ -32,8 +33,12 @@ export default function ReportComplaint() {
           lng: pos.coords.longitude.toFixed(6)
         })
         setUseManualLocation(true)
+        setLoading(false)
       },
-      () => alert('Location access denied')
+      () => {
+        alert('Location access denied')
+        setLoading(false)
+      }
     )
   }
 
@@ -46,32 +51,25 @@ export default function ReportComplaint() {
     }
   }
 
-  // Submit
+  // Submit – SEND CITIZEN'S CATEGORY
   const handleSubmit = async (e) => {
     e.preventDefault()
 
-    if (!description || !category || !image || !area) {
-      alert('Please fill all required fields!')
-      return
-    }
-
     const lat = parseFloat(location.lat)
     const lng = parseFloat(location.lng)
-
     if (isNaN(lat) || isNaN(lng)) {
-      alert('Please enter valid latitude and longitude')
+      alert('Invalid coordinates')
       return
     }
-
-    setLoading(true)
 
     const formData = new FormData()
     formData.append('description', description)
-    formData.append('category', category)
+    formData.append('category', category)  // ← CRITICAL: SEND EXACT CATEGORY
     formData.append('area', area)
     formData.append('image', image)
-    formData.append('location', JSON.stringify({ lat, lng }))  // ← SEND AS JSON
+    formData.append('location', JSON.stringify({ lat, lng }))
 
+    setLoading(true)
     try {
       const token = localStorage.getItem('token')
       await axios.post('/api/complaints', formData, {
@@ -83,7 +81,7 @@ export default function ReportComplaint() {
       alert('Complaint submitted successfully!')
       navigate('/complaints')
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to submit complaint')
+      alert(err.response?.data?.message || 'Submission failed')
     } finally {
       setLoading(false)
     }
@@ -97,15 +95,15 @@ export default function ReportComplaint() {
         </h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Category */}
+          {/* CATEGORY – CITIZEN SELECTS */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Type of Problem *
+              Type of Problem <span className="text-red-500">*</span>
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
               required
             >
               {categories.map(cat => (
@@ -114,40 +112,40 @@ export default function ReportComplaint() {
             </select>
           </div>
 
-          {/* Area */}
+          {/* AREA */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Area / Locality *
+              Area / Locality <span className="text-red-500">*</span>
             </label>
             <input
               type="text"
               placeholder="e.g., Karol Bagh, Delhi"
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
               required
             />
           </div>
 
-          {/* Description */}
+          {/* DESCRIPTION */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Description *
+              Description <span className="text-red-500">*</span>
             </label>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
-              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
-              placeholder="Describe the issue..."
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition resize-none"
+              placeholder="Describe the issue in detail..."
               required
             />
           </div>
 
-          {/* Image */}
+          {/* IMAGE */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Upload Image *
+              Upload Image <span className="text-red-500">*</span>
             </label>
             <input
               type="file"
@@ -163,16 +161,17 @@ export default function ReportComplaint() {
             )}
           </div>
 
-          {/* Location */}
+          {/* LOCATION */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Location *
+              Location <span className="text-red-500">*</span>
             </label>
             <div className="space-y-3">
               <button
                 type="button"
                 onClick={getLocation}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-xl font-semibold hover:from-green-600"
+                disabled={loading}
+                className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-xl font-semibold hover:from-green-600 disabled:opacity-50 transition"
               >
                 Auto-Detect My Location (GPS)
               </button>
@@ -182,7 +181,7 @@ export default function ReportComplaint() {
                   type="checkbox"
                   checked={useManualLocation}
                   onChange={(e) => setUseManualLocation(e.target.checked)}
-                  className="h-5 w-5 text-blue-600"
+                  className="h-5 w-5 text-blue-600 rounded focus:ring-blue-500"
                 />
                 <label className="text-sm font-medium">Or enter manually</label>
               </div>
@@ -194,7 +193,7 @@ export default function ReportComplaint() {
                     placeholder="Latitude"
                     value={location.lat}
                     onChange={(e) => setLocation({ ...location, lat: e.target.value })}
-                    className="p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+                    className="p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                     step="any"
                     required
                   />
@@ -203,7 +202,7 @@ export default function ReportComplaint() {
                     placeholder="Longitude"
                     value={location.lng}
                     onChange={(e) => setLocation({ ...location, lng: e.target.value })}
-                    className="p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+                    className="p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                     step="any"
                     required
                   />
@@ -211,18 +210,18 @@ export default function ReportComplaint() {
               )}
 
               {location.lat && location.lng && (
-                <p className="text-sm text-green-600">
+                <p className="text-sm text-green-600 font-medium">
                   Location: {location.lat}, {location.lng}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Submit */}
+          {/* SUBMIT */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-bold text-lg hover:from-indigo-700 disabled:opacity-50"
+            className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-3 rounded-xl font-bold text-lg hover:from-indigo-700 disabled:opacity-50 transition shadow-lg"
           >
             {loading ? 'Submitting...' : 'Submit Complaint'}
           </button>
