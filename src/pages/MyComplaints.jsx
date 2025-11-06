@@ -101,7 +101,7 @@ export default function MyComplaints() {
     if (statusFilter !== 'all') list = list.filter(c => c.status === statusFilter)
     if (categoryFilter !== 'all') list = list.filter(c => c.category === categoryFilter)
     
-    const priorityScore = (c) => c.priority === 'high' ? 3 : c.priority === 'medium' ? 2 : 1
+    const priorityScore = (c) => c.priority === 'high' ? 3 : c.priority === 'medium' ? 2 : 1
 
     list.sort((a, b) => {
       if (sortBy === 'date') return new Date(b.createdAt) - new Date(a.createdAt)
@@ -109,7 +109,6 @@ export default function MyComplaints() {
       if (sortBy === 'priority') return priorityScore(b) - priorityScore(a)
       return 0
     })
-
 
     setFiltered(list.slice(0, page * 6))
   }, [search, statusFilter, categoryFilter, sortBy, complaints, page])
@@ -176,7 +175,6 @@ export default function MyComplaints() {
               <option value="pending">Pending</option>
               <option value="in-progress">In Progress</option>
               <option value="resolved">Resolved</option>
-            
             </select>
             <select
               value={categoryFilter}
@@ -264,27 +262,65 @@ export default function MyComplaints() {
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setSelected(null)}>
           <div className={`rounded-3xl shadow-2xl max-w-4xl w-full max-h-screen overflow-y-auto p-6 ${darkMode ? 'bg-gray-800' : 'bg-white'}`} onClick={e => e.stopPropagation()}>
             <h2 className="text-2xl font-bold mb-4">Complaint Details</h2>
-            {selected.imageUrl && (
-              <img src={selected.imageUrl} alt="" className="w-full h-64 object-cover rounded-xl mb-4" />
-            )}
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <p><strong>Description:</strong> {selected.description}</p>
-                <p><strong>Category:</strong> {selected.category}</p>
-                <p><strong>Status:</strong> {selected.status}</p>
-                <p><strong>Upvotes:</strong> {selected.upvotes.length}</p>
-                <p><strong>Priority:</strong> <span className="font-bold">{selected.priority}</span></p>
-              </div>
-              <div>
-                <h3 className="font-bold mb-2">Status History</h3>
+
+            {/* Proof Image */}
+            <div className="mt-4">
+              <h3 className="font-bold mb-2">Proof Image</h3>
+              {selected.proofImage ? (
+                <img src={selected.proofImage} alt="Proof" className="w-full max-h-64 object-cover rounded-xl shadow-md" />
+              ) : (
+                <p className="text-gray-500">No proof uploaded yet</p>
+              )}
+            </div>
+
+            {/* Responsive Table */}
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full table-auto min-w-max overflow-x-auto block md:table">
+                <thead className="block md:table-header-group">
+                  <tr className="block md:table-row">
+                    <th className="block md:table-cell px-4 py-2 text-left">Description</th>
+                    <th className="block md:table-cell px-4 py-2 text-left">Category</th>
+                    <th className="block md:table-cell px-4 py-2 text-left">Status</th>
+                    <th className="block md:table-cell px-4 py-2 text-left">Upvotes</th>
+                    <th className="block md:table-cell px-4 py-2 text-left">Priority</th>
+                  </tr>
+                </thead>
+                <tbody className="block md:table-row-group">
+                  <tr className="block md:table-row">
+                    <td className="block md:table-cell px-4 py-2 before:content-[attr(data-label)] before:font-bold before:md:hidden" data-label="Description:">
+                      {selected.description}
+                    </td>
+                    <td className="block md:table-cell px-4 py-2 before:content-[attr(data-label)] before:font-bold before:md:hidden" data-label="Category:">
+                      {selected.category}
+                    </td>
+                    <td className="block md:table-cell px-4 py-2 before:content-[attr(data-label)] before:font-bold before:md:hidden" data-label="Status:">
+                      {selected.status}
+                    </td>
+                    <td className="block md:table-cell px-4 py-2 before:content-[attr(data-label)] before:font-bold before:md:hidden" data-label="Upvotes:">
+                      {selected.upvotes.length}
+                    </td>
+                    <td className="block md:table-cell px-4 py-2 before:content-[attr(data-label)] before:font-bold before:md:hidden" data-label="Priority:">
+                      <span className="font-bold">{selected.priority}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {/* Status History */}
+            <div className="mt-6">
+              <h3 className="font-bold mb-2">Status History</h3>
+              <div className="space-y-1 text-sm">
                 {selected.history.map((h, i) => (
-                  <div key={i} className="flex justify-between text-sm">
+                  <div key={i} className="flex justify-between">
                     <span>{h.status}</span>
                     <span>{new Date(h.date).toLocaleString()}</span>
                   </div>
                 ))}
               </div>
             </div>
+
+            {/* Map */}
             <div className="mt-6 h-64 rounded-xl overflow-hidden border">
               <MapContainer center={[selected.location.coordinates[1], selected.location.coordinates[0]]} zoom={14} style={{ height: '100%' }}>
                 <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />

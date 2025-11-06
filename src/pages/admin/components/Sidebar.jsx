@@ -1,16 +1,15 @@
 import { NavLink } from 'react-router-dom'
-import { Home, MapPin, BarChart3, AlertTriangle } from 'lucide-react'  // Add icons (npm i lucide-react)
+import { Home, MapPin, BarChart3, AlertTriangle } from 'lucide-react'
 
 const menu = [
   { name: 'Dashboard', path: '/admin', icon: Home },
-
   { name: 'Map View', path: '/admin/map', icon: MapPin },
   { name: 'Analytics', path: '/admin/analytics', icon: BarChart3 }
 ]
 
 export default function Sidebar() {
   return (
-    <div className="w-64 bg-indigo-800 text-white p-6 flex flex-col h-screen">
+    <div className="w-48 bg-indigo-800 text-white p-6 flex flex-col h-screen">
       <h1 className="text-2xl font-bold mb-10 flex items-center gap-2">
         <AlertTriangle className="h-8 w-8" />
         CivicPulse Admin

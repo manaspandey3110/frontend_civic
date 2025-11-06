@@ -6,7 +6,7 @@ import ReportComplaint from './pages/ReportComplaint.jsx'  // ← ADD THIS
 import MyComplaints from './pages/MyComplaints.jsx'
 import PublicComplaints from './pages/PublicComplaints.jsx'
 import AdminDashboard from './pages/admin/Dashboard.jsx'
-
+import DepartmentDashboard from './pages/department/Dashboard.jsx'
 const getRole = () => localStorage.getItem('role')
 
 function App() {
@@ -21,6 +21,7 @@ function App() {
         <Route path="/report" element={<ReportComplaint />} />
         <Route path="/my-complaints" element={<MyComplaints />} />
         <Route path="/complaints" element={<PublicComplaints />} />
+        <Route path="/department/*" element={<DepartmentDashboard />} />
 
         {/* ADMIN ROUTE – PROTECTED */}
         {/* <Route

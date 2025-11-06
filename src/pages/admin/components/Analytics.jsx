@@ -63,12 +63,24 @@ export default function Analytics() {
   const circumference = 2 * Math.PI * radius;
   const center = 100;
 
+  // Animated end percentages
   const pendingEnd = animated ? pendingPct : 0;
   const inProgressEnd = animated ? pendingPct + inProgressPct : 0;
   const resolvedEnd = animated ? 100 : 0;
 
-  const getDashArray = (pct) => `${(pct / 100) * circumference} ${circumference}`;
-  const getDashOffset = (startPct) => circumference * (1 - startPct / 100);
+  // Helper: dasharray and dashoffset for a segment
+  const getSegment = (startPct, endPct) => {
+    const length = endPct - startPct;
+    if (length <= 0) return { dasharray: '0 9999', dashoffset: 0 };
+    const dash = (length / 100) * circumference;
+    const gap = circumference - dash;
+    const offset = circumference * (1 - startPct / 100);
+    return { dasharray: `${dash} ${gap}`, dashoffset: offset };
+  };
+
+  const pendingSeg = getSegment(0, pendingEnd);
+  const inProgressSeg = getSegment(pendingEnd, inProgressEnd);
+  const resolvedSeg = getSegment(inProgressEnd, resolvedEnd);
 
   return (
     <div className="p-8 bg-gray-50 min-h-screen">
@@ -111,43 +123,65 @@ export default function Analytics() {
         <div className="flex justify-center">
           <div className="relative w-64 h-64">
             <svg width="256" height="256" viewBox="0 0 200 200">
+              {/* Background circle (optional, for empty state) */}
               <circle
                 cx={center}
                 cy={center}
                 r={radius}
                 fill="none"
-                stroke="#f59e0b"
+                stroke="#e5e7eb"
                 strokeWidth="36"
-                strokeDasharray={getDashArray(pendingEnd)}
-                strokeDashoffset={getDashOffset(0)}
-                className="transition-all duration-1000 ease-out"
-                style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
               />
-              <circle
-                cx={center}
-                cy={center}
-                r={radius}
-                fill="none"
-                stroke="#3b82f6"
-                strokeWidth="36"
-                strokeDasharray={getDashArray(inProgressEnd - pendingEnd)}
-                strokeDashoffset={getDashOffset(pendingEnd)}
-                className="transition-all duration-1000 ease-out"
-                style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
-              />
-              <circle
-                cx={center}
-                cy={center}
-                r={radius}
-                fill="none"
-                stroke="#22c55e"
-                strokeWidth="36"
-                strokeDasharray={getDashArray(resolvedEnd - inProgressEnd)}
-                strokeDashoffset={getDashOffset(inProgressEnd)}
-                className="transition-all duration-1000 ease-out"
-                style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
-              />
+
+              {/* Pending Segment */}
+              {pendingPct > 0 && (
+                <circle
+                  cx={center}
+                  cy={center}
+                  r={radius}
+                  fill="none"
+                  stroke="#f59e0b"
+                  strokeWidth="36"
+                  strokeDasharray={pendingSeg.dasharray}
+                  strokeDashoffset={pendingSeg.dashoffset}
+                  className="transition-all duration-1000 ease-out"
+                  style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
+                />
+              )}
+
+              {/* In Progress Segment */}
+              {inProgressPct > 0 && (
+                <circle
+                  cx={center}
+                  cy={center}
+                  r={radius}
+                  fill="none"
+                  stroke="#3b82f6"
+                  strokeWidth="36"
+                  strokeDasharray={inProgressSeg.dasharray}
+                  strokeDashoffset={inProgressSeg.dashoffset}
+                  className="transition-all duration-1000 ease-out"
+                  style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
+                />
+              )}
+
+              {/* Resolved Segment */}
+              {resolvedPct > 0 && (
+                <circle
+                  cx={center}
+                  cy={center}
+                  r={radius}
+                  fill="none"
+                  stroke="#22c55e"
+                  strokeWidth="36"
+                  strokeDasharray={resolvedSeg.dasharray}
+                  strokeDashoffset={resolvedSeg.dashoffset}
+                  className="transition-all duration-1000 ease-out"
+                  style={{ transform: 'rotate(-90deg)', transformOrigin: 'center' }}
+                />
+              )}
             </svg>
+
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
               <span className="text-5xl font-bold text-gray-800">{stats.total}</span>
               <span className="text-sm text-gray-600">Total Issues</span>

@@ -86,7 +86,7 @@ const handleDescriptionBlur = async () => {
     formData.append('area', area)
     formData.append('image', image)
     formData.append('location', JSON.stringify({ lat, lng }))
-    formData.append('priority', ('priority' || 'low').toLowerCase())
+    formData.append('priority', (priority || 'low').toLowerCase())
 
     setLoading(true)
     try {
