@@ -82,7 +82,7 @@ export default function ComplaintsTable() {
   const updateStatus = async (id, status) => {
     try {
       await axios.patch(`/api/admin/complaints/${id}/status`, { status }, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization:` Bearer ${token}` },
       });
       setComplaints((prev) =>
         prev.map((c) => (c._id === id ? { ...c, status } : c))
@@ -98,7 +98,7 @@ export default function ComplaintsTable() {
 
     try {
       await axios.delete(`/api/admin/complaints/${id}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization:` Bearer ${token} `},
       });
       setComplaints((prev) => prev.filter((c) => c._id !== id));
       fetchData();
@@ -210,7 +210,7 @@ export default function ComplaintsTable() {
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Area</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap">Type</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[260px]">Description</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
@@ -232,7 +232,7 @@ export default function ComplaintsTable() {
                   <tr key={c._id} className="hover:bg-gray-50 transition">
                     <td className="px-4 py-3 text-sm font-medium text-gray-900">{c._id.slice(-6)}</td>
                     <td className="px-4 py-3 text-sm text-gray-700">{c.area || '—'}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 whitespace-nowrap">
                       <span className="px-2 py-1 bg-indigo-100 text-indigo-800 rounded-full text-xs font-medium">
                         {c.category}
                       </span>
@@ -292,11 +292,11 @@ export default function ComplaintsTable() {
                     <td className="px-4 py-3">
                       <button
                         onClick={() => deleteComplaint(c._id)}
-                        className="text-red-600 hover:text-red-800 transition-colors"
+                        className="text-red-600 hover:text-red-800 transition-colors p-1"
                         title="Delete"
                       >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7 sieben a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
                       </button>
                     </td>

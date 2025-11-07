@@ -2,6 +2,8 @@ import { Routes, Route, useNavigate } from 'react-router-dom'
 import Sidebar from './components/Sidebar.jsx'
 import ComplaintsTable from './ComplaintsTable.jsx'
 import Analytics from './components/Analytics.jsx'
+import RegisterDepartment from './RegisterDepartment.jsx'
+import FeedbacksTable from './FeedbacksTable.jsx'
 
 export default function AdminDashboard() {
   const navigate = useNavigate()
@@ -37,6 +39,8 @@ export default function AdminDashboard() {
             <Route path="/" element={<ComplaintsTable />} />
             <Route path="/complaints" element={<ComplaintsTable />} />
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/register-department" element={<RegisterDepartment />} />
+            <Route path="/feedbacks" element={<FeedbacksTable />} />
           </Routes>
         </main>
       </div>

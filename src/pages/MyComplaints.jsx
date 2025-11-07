@@ -320,6 +320,25 @@ export default function MyComplaints() {
               </div>
             </div>
 
+            {/* Feedback Section */}
+              {selected.status === 'resolved' && !selected.feedback && (
+                <div className="mt-6 border-t pt-4">
+                  <h3 className="font-bold text-lg mb-2">Give Feedback</h3>
+                  <FeedbackForm complaintId={selected._id} onFeedbackGiven={() => fetchComplaints()} />
+                </div>
+              )}
+
+              {selected.feedback && (
+                <div className="mt-6 border-t pt-4">
+                  <h3 className="font-bold text-lg mb-2">Your Feedback</h3>
+                  <p><strong>Rating:</strong> ⭐ {selected.feedback.rating}</p>
+                  <p><strong>Comment:</strong> {selected.feedback.comment}</p>
+                  <p className="text-xs text-gray-500">
+                    Given on {new Date(selected.feedback.givenAt).toLocaleString()}
+                  </p>
+                </div>
+              )}
+
             {/* Map */}
             <div className="mt-6 h-64 rounded-xl overflow-hidden border">
               <MapContainer center={[selected.location.coordinates[1], selected.location.coordinates[0]]} zoom={14} style={{ height: '100%' }}>
@@ -337,5 +356,94 @@ export default function MyComplaints() {
         </div>
       )}
     </div>
+  )
+}
+// ✅ Feedback Form Component
+function FeedbackForm({ complaintId, onFeedbackGiven }) {
+  const [rating, setRating] = useState(0)
+  const [hover, setHover] = useState(0)
+  const [comment, setComment] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!rating) return alert('Please select a rating')
+
+    setLoading(true)
+    try {
+      const token = localStorage.getItem('token')
+      await axios.post(`/api/complaints/${complaintId}/feedback`, { rating, comment }, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      alert('Feedback submitted successfully!')
+      onFeedbackGiven()
+    } catch (err) {
+      alert(err.response?.data?.message || 'Feedback failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="bg-gradient-to-r from-indigo-50 to-purple-50 p-5 rounded-2xl shadow-md border border-purple-200 space-y-4 mt-4"
+    >
+      <h3 className="text-lg font-semibold text-gray-800 mb-2">Rate Your Experience</h3>
+
+      {/* ⭐ Star Rating */}
+      <div className="flex justify-center gap-2 mb-2">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <button
+            key={star}
+            type="button"
+            onClick={() => setRating(star)}
+            onMouseEnter={() => setHover(star)}
+            onMouseLeave={() => setHover(0)}
+            className={`text-3xl transition-transform ${
+              star <= (hover || rating)
+                ? 'text-yellow-400 scale-110'
+                : 'text-gray-300 hover:text-yellow-200'
+            }`}
+          >
+            ★
+          </button>
+        ))}
+      </div>
+
+      {/* Rating text label */}
+      {rating > 0 && (
+        <p className="text-center text-sm text-gray-600">
+          {rating === 1 && '😞 Very Dissatisfied'}
+          {rating === 2 && '😕 Dissatisfied'}
+          {rating === 3 && '😐 Neutral'}
+          {rating === 4 && '😊 Satisfied'}
+          {rating === 5 && '🤩 Excellent Service'}
+        </p>
+      )}
+
+      {/* 📝 Comment Box */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Additional Feedback (optional)
+        </label>
+        <textarea
+          rows={3}
+          placeholder="Share your thoughts..."
+          value={comment}
+          onChange={(e) => setComment(e.target.value)}
+          className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-400 focus:border-purple-400 transition resize-none shadow-sm"
+        />
+      </div>
+
+      {/* Submit Button */}
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 rounded-xl font-semibold shadow-lg hover:scale-[1.02] active:scale-95 transition-transform duration-150"
+      >
+        {loading ? 'Submitting...' : 'Submit Feedback'}
+      </button>
+    </form>
   )
 }
