@@ -2,6 +2,9 @@ import { useState } from 'react'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 
+const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+const mlEndpoint = apiBaseUrl ? `${apiBaseUrl}/api/ml/predict-priority` : '/api/ml/predict-priority'
+
 const categories = [
   'Potholes', 'Garbage Collection', 'Street Lights', 'Water Leakage',
   'Sewage Issues', 'Noise Pollution', 'Illegal Parking', 'Public Safety',
@@ -56,7 +59,7 @@ const handleDescriptionBlur = async () => {
   if (!description || !description.trim()) return;
 
   try {
-    const res = await fetch("http://localhost:5000/api/ml/predict-priority", {
+    const res = await fetch(mlEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: description }),
