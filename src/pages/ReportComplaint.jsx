@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
+import { apiBaseUrl } from '../utils/apiBaseUrl.js'
 
-const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
 const mlEndpoint = apiBaseUrl ? `${apiBaseUrl}/api/ml/predict-priority` : '/api/ml/predict-priority'
 
 const categories = [

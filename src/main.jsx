@@ -4,8 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import axios from 'axios'
 import App from './App.jsx'
 import './index.css'
-
-const apiBaseUrl = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+import { apiBaseUrl } from './utils/apiBaseUrl.js'
 
 if (apiBaseUrl) {
   axios.defaults.baseURL = apiBaseUrl
